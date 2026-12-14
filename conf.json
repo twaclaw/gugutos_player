@@ -146,10 +146,6 @@
             {
                "name": "cats",
                "uri": "spotify:track:0zMNQplAdq18TPDoaJZ7el"
-            },
-            {
-               "name": "Arriety",
-               "uri": "spotify:album:0ldESLoQyyP80ynVU2gych"
             }
          ]
       },
@@ -328,10 +324,6 @@
                "uri": "spotify:album:6LAU7SNdBooa28y27NEUft"
             },
             {
-               "name": "Introducao ao poema dos olhos da amada, Baden Powells",
-               "uri": "spotify:track:5roP6hv94wnrjulyqPaTIe"
-            },
-            {
                "name": "Garota de Ipanema, Toquihno, Vinicius de Moraes",
                "uri": "spotify:track:4fz5scGzatrI7trZIshpys"
             }
@@ -347,6 +339,10 @@
             {
                "name": "Sultans of Swing, Dire Straits",
                "uri": "spotify:track:37Tmv4NnfQeb0ZgUC4fOJj"
+            },
+            {
+               "name": "Paint in Black, Rolling Stones",
+               "uri": "spotify:track:2EbjXvnFwgt4Td3xKZZzTb"
             }
          ]
       },
@@ -411,6 +407,10 @@
       "040e8ba7100289": {
          "figurine": "Chopin",
          "tracks": [
+            {
+               "name": "Revolutionary" ,
+               "uri": "spotify:track:0iYDhwNsh77YOTD59NhnAd"
+            },
             {
                "name": "Nocturns, Maria Joao Pirez",
                "uri": "spotify:album:5sJtW03dyXYGzd7WRqT4Zk"
@@ -949,43 +949,7 @@
             }
          ]
       },
-      "st_0014": {
-         "tracks": [
-            {
-               "title": "Las emociones",
-               "image": "./images/monster.jpg",
-               "uri": "spotify:track:6pWoP3mTpvxst9VrBKsCYg"
-            },
-            {
-               "uri": "spotify:track:0vfPup52tue8Y2wkqm4GrZ"
-            },
-            {
-               "uri": "spotify:track:5H4QWvy9vUJPuNdn0vwuZ1"
-            },
-            {
-               "uri": "spotify:track:2hkFDdW7y61Ojv5ejO1QXg"
-            },
-            {
-               "uri": "spotify:track:7oenWdkfvoEySYVc0rH6Cq"
-            },
-            {
-               "uri": "spotify:track:3rL2blyeOBnUBq3yYA1KcE"
-            },
-            {
-               "uri": "spotify:track:0y2gKMLMxCyn1hNEhvmmw8"
-            },
-            {
-               "uri": "spotify:track:0vfPup52tue8Y2wkqm4GrZ"
-            },
-            {
-               "uri": "spotify:track:3Nd9wTStUxHHBWkbrENCVL"
-            },
-            {
-               "uri": "spotify:track:4Eev1NK5U0fm4ZADOu9KKq"
-            }
-         ]
-      },
-      "st_0015": {
+     "st_0015": {
          "tracks": [
             {
                "name": "Over the rainbow",
@@ -1057,6 +1021,77 @@
             "image": "./images/bach.jpg" 
             }
          ]
+      },
+      "st_0022": {
+         "tracks": [
+            {
+            "name": "Fast lane",
+            "title": "Fast Lane",
+            "uri": "spotify:track:64JlKvy93wfdHmzeaLedfK",
+            "image": "./images/cello.jpg" 
+            }
+         ]
+      },
+      "st_0023": {
+         "tracks": [
+            {
+            "name": "Bruder Jakob",
+            "uri": "spotify:track:4vtLMw7V9b6BdaevH2i8PS",
+            "image": "./images/bruder_jakob.jpeg" 
+            },
+            {
+               "uri": "spotify:track:2HcnIrpOATPGgMv012TET6"
+            },
+            {
+               "uri": "spotify:track:5XdaD3Mk2DDtERGQjad4zA"
+            }
+         ]
+      },
+      "st_0024": {
+         "tracks": [
+            {
+            "name": "Joe Hisashi",
+            "uri": "spotify:album:561qUZZO6f2sILHUMlXmlM",
+            "image": "./images/hisaishi.jpg" 
+            }
+         ]
+      },
+      "st_0025": {
+         "tracks": [
+            {
+            "name": "Strauss, pizzicato polka",
+            "uri": "spotify:track:3fqvkV7Kztsx28Zp9s55dj",
+            "image": "./images/walzes_polkas.jpg" 
+            }
+         ]
+      },
+      "st_0026": {
+         "tracks": [
+            {
+            "name": "Rin Rin Renacuajo",
+            "uri": "spotify:track:5tAWxyuJK4GrhS7ijoqeEE",
+            "image": "./images/rinrin.jpg" 
+            }
+         ]
+      },
+      "st_0027": {
+         "tracks": [
+            {
+            "name": "Claire's song",
+            "uri": "spotify:track:4HEFVJJzzdHkK2hFAKeEyX",
+            "image": "./images/cello.jpg" 
+            }
+         ]
+      },
+      "st_0028": {
+         "tracks": [
+            {
+            "name": "In der Weihnachtsbäckerei",
+            "uri": "spotify:track:6tb7whJ4cL2cpzfSaU4eJq",
+            "image": "./images/maus.jpg" 
+            }
+         ]
       }
+
    }
 }

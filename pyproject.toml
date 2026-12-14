@@ -9,7 +9,9 @@ dependencies = [
 	"lgpio",
 	"gpiozero",
 	"systemd >= 0.17.1, < 1.0.0",
-	"PyYAML >= 6.0, < 7.0"
+	"PyYAML >= 6.0, < 7.0",
+	"fastapi",
+	"uvicorn>=0.54.0",
 ]
 
 [build-system]

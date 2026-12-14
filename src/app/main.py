@@ -2,8 +2,10 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import random
 import re
+import time
 
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
@@ -13,6 +15,7 @@ try:
 except ImportError:
     journal = None
 
+from app.config_server import LAST_TAG_FILE
 from app.server import run_server
 from app.track_manager import TrackManager
 
@@ -148,10 +151,29 @@ async def _play_sequence(
             await _wait_until_stopped(sp, poll_delay)
 
 
+def resolve_device_id(sp, device_name: str | None, fallback_id: str | None) -> str | None:
+    """Find the Connect device to play on.
+
+    A receiver such as Soloist gets its id when it is paired, so looking it up
+    by name survives a re-pair. Falls back to the configured id when the name
+    is not set or the device is not listed.
+    """
+    if device_name:
+        try:
+            for d in sp.devices().get("devices", []):
+                if d.get("name") == device_name:
+                    return d["id"]
+            logger.warning(f"Device '{device_name}' not listed, using device_id")
+        except Exception as e:
+            logger.error(f"Could not list devices: {e}")
+    return fallback_id
+
+
 async def _handle_request(
-    req: "PlayRequest", sp, device_id, current_track_info, poll_delay
+    req: "PlayRequest", sp, device, current_track_info, poll_delay
 ):
     try:
+        device_id = resolve_device_id(sp, *device)
         if req.autoplay and req.pieces:
             logger.info(f"Autoplay {len(req.pieces)} pieces from {req.source}")
             current_track_info.clear()
@@ -176,7 +198,7 @@ async def _handle_request(
 
 
 async def player_worker(
-    queue: asyncio.Queue, sp, device_id, current_track_info: dict, poll_delay: float
+    queue: asyncio.Queue, sp, device, current_track_info: dict, poll_delay: float
 ):
     logger.info("Player worker started")
     current = None
@@ -193,18 +215,48 @@ async def player_worker(
                 pass
 
         current = asyncio.create_task(
-            _handle_request(req, sp, device_id, current_track_info, poll_delay)
+            _handle_request(req, sp, device, current_track_info, poll_delay)
         )
         queue.task_done()
 
 
+def _publish_last_tag(tag_id: str, known: bool):
+    """Expose the last read tag to the config page (app.config_server)."""
+    try:
+        tmp = LAST_TAG_FILE + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump({"tag_id": tag_id, "known": known, "timestamp": time.time()}, f)
+        os.replace(tmp, LAST_TAG_FILE)
+    except OSError as e:
+        logger.warning(f"Could not write {LAST_TAG_FILE}: {e}")
+
+
+def _reload_tags(conf_path: str, tags: dict, last_mtime: float) -> float:
+    """Reload the tags section in place when conf.json changes on disk."""
+    try:
+        mtime = os.stat(conf_path).st_mtime
+        if mtime == last_mtime:
+            return last_mtime
+        with open(conf_path, "rb") as f:
+            new_tags = json.load(f).get("tags", {})
+        tags.clear()
+        tags.update(new_tags)
+        logger.info(f"Reloaded {len(tags)} tags from {conf_path}")
+        return mtime
+    except (OSError, ValueError) as e:
+        logger.warning(f"Could not reload tags from {conf_path}: {e}")
+        return last_mtime
+
+
 async def nfc_worker(
-    queue: asyncio.Queue, pn532, tags, conf, track_manager: TrackManager
+    queue: asyncio.Queue, pn532, tags, conf, track_manager: TrackManager, conf_path
 ):
     from app.nfc import Status
 
     logger.info("NFC worker started")
     prev_tag = None
+    published_tag = None
+    conf_mtime = os.stat(conf_path).st_mtime
 
     await pn532.ainit()
     devId = await pn532.reset_device()
@@ -224,7 +276,11 @@ async def nfc_worker(
 
         if status == Status.OK:
             tag_id = response.hex()
+            conf_mtime = _reload_tags(conf_path, tags, conf_mtime)
             tag = tags.get(tag_id)
+            if tag_id != published_tag:
+                _publish_last_tag(tag_id, tag is not None)
+                published_tag = tag_id
             if tag and tag_id != prev_tag:
                 plan = track_manager.prepare(tag_id, tag, conf.get("general", {}))
                 if plan:
@@ -235,6 +291,7 @@ async def nfc_worker(
                 logger.warning(f"Unrecognized tag: {tag_id}")
         else:
             prev_tag = None
+            published_tag = None
 
         delay = conf["sound"].get("polling_delay_secs", 1.0)
         await asyncio.sleep(delay)
@@ -267,7 +324,10 @@ async def async_main():
         raise ex
 
     secrets = secrets["secrets"]
-    device_id = secrets["device_id"]
+    # (device_name, device_id): the name wins when the device is listed.
+    device = (secrets.get("device_name"), secrets.get("device_id"))
+    if not any(device):
+        raise ValueError("secrets.json needs device_name or device_id")
     scope = "user-read-playback-state,user-modify-playback-state"
     sp = spotipy.Spotify(
         auth_manager=SpotifyOAuth(
@@ -292,7 +352,7 @@ async def async_main():
 
     tasks = [
         asyncio.create_task(
-            player_worker(queue, sp, device_id, current_track_info, poll_delay)
+            player_worker(queue, sp, device, current_track_info, poll_delay)
         ),
     ]
 
@@ -303,7 +363,7 @@ async def async_main():
 
         pn532 = PN532(port=port)
         tasks.append(
-            asyncio.create_task(nfc_worker(queue, pn532, tags, conf, track_manager))
+            asyncio.create_task(nfc_worker(queue, pn532, tags, conf, track_manager, args.conf))
         )
 
     if conf.get("general", {}).get("use_touchscreen_control", False):

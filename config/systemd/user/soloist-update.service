@@ -1,0 +1,7 @@
+[Unit]
+Description=Update Spotify Soloist to the latest build
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/pi/guguto/config/soloist/update_soloist.sh

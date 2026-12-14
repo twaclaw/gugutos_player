@@ -1,0 +1,15 @@
+[Unit]
+Description=Spotify Soloist (Spotify Connect receiver)
+After=network-online.target pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+EnvironmentFile=-%h/.config/soloist/soloist.env
+ExecStart=/home/pi/guguto/config/soloist/run_soloist.sh
+# Exit code 10 means the build expired: fetch a new one before the restart.
+ExecStopPost=/bin/sh -c '[ "$EXIT_STATUS" != 10 ] || SOLOIST_NO_RESTART=1 /home/pi/guguto/config/soloist/update_soloist.sh'
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

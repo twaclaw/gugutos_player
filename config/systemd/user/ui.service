@@ -1,12 +1,15 @@
 [Unit]
-Description=Guguto's Player UI
+Description=Guguto's Player UI (display frontend + tag config page)
 After=network.target
 Wants=player.service
 
 [Service]
 WorkingDirectory=/home/pi/guguto/frontend
 Environment=NODE_VERSION=default
-ExecStart=/home/pi/.nvm/nvm-exec npx -y serve out
+Environment=PYTHONUNBUFFERED=1
+# Display frontend (serve, port 3000) and tag config page (port 8080).
+# If either process exits, the unit exits and systemd restarts both.
+ExecStart=/bin/bash -c '/home/pi/.nvm/nvm-exec npx -y serve out & /home/pi/guguto/.venv/bin/python -m app.config_server --conf /home/pi/guguto/conf.json --port 8080 & wait -n; exit 1'
 Restart=always
 RestartSec=5s
 

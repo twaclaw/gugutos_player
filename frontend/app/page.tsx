@@ -6,6 +6,9 @@ import useSWR from 'swr'
 import { Music, BookOpen, Moon, Sun, CloudRain, Leaf, Snowflake, Sprout, Clock, Type, Flower2, Umbrella, Wind, ThermometerSnowflake, Mountain, Waves } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+// Set to false to show a track's cover only while it is the one being pressed/previewed
+const SHOW_ALL_COVERS = true
+
 const getBackendUrl = (path: string) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
@@ -144,7 +147,7 @@ export default function Home() {
 
   const tabs = [
     { name: 'TOCAR MÚSICA', icon: Music, color: 'bg-kid-blue' },
-    // { name: '¿QUÉ MÚSICA ES?', icon: BookOpen, color: 'bg-kid-pink' },
+    { name: '¿QUÉ MÚSICA ES?', icon: BookOpen, color: 'bg-kid-pink' },
     { name: '¿QUÉ HORA ES?', icon: Moon, color: 'bg-kid-purple' },
   ]
 
@@ -210,7 +213,7 @@ export default function Home() {
                   style={{ touchAction: 'pan-y' }}
                 >
                   <div className="relative w-64 h-64 rounded-xl overflow-hidden bg-slate-200 flex-shrink-0">
-                    {tag.image && previewId === tag.id ? (
+                    {tag.image && (SHOW_ALL_COVERS || previewId === tag.id) ? (
                       <img src={getBackendUrl(tag.image)} alt={tag.title} className="w-full h-full object-cover animate-in fade-in duration-300" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-slate-400">
@@ -231,7 +234,7 @@ export default function Home() {
             )}
             </div>
           </Tab.Panel>
-          {/* <Tab.Panel className="flex flex-col items-center justify-center min-h-[50vh] space-y-4 p-4 relative">
+          {<Tab.Panel className="flex flex-col items-center justify-center min-h-[50vh] space-y-4 p-4 relative">
             <div className="absolute top-0 right-0 flex gap-4">
               <button
                 onClick={() => setAllCaps(!allCaps)}
@@ -273,7 +276,7 @@ export default function Home() {
                 Nothing playing right now
               </div>
             )}
-          </Tab.Panel> */}
+          </Tab.Panel>}
           <Tab.Panel className="flex flex-col items-center justify-center min-h-[50vh] space-y-4 p-4 relative">
             <div className="absolute top-0 left-0 flex gap-4">
               <button
